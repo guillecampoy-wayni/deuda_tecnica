@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Deuda Técnica — Waynimovil</title>
+<style>
+:root {
+  --p: #6B3DFF;
+  --pd: #4B1EE0;
+  --acc: #00D4AA;
+  --dark: #1A1033;
+  --mid: #2E2056;
+  --surf: #F7F5FF;
+  --white: #fff;
+  --text: #1A1033;
+  --muted: #7A6E99;
+  --border: #E4DEFF;
+  --done: #00B894; --done-lt: #E0FBF4;
+  --wip: #6B3DFF;  --wip-lt: #EDE8FF;
+  --todo: #9B8EC4; --todo-lt: #F3F0FF;
+  --tbd: #F0B429;  --tbd-lt: #FFF8E1;
+  --high: #E53E3E; --high-lt: #FFF5F5;
+  --med:  #DD6B20; --med-lt:  #FFFAF0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--surf);color:var(--text)}
+
+/* HEADER */
+header{background:linear-gradient(135deg,var(--dark) 0%,var(--mid) 60%,var(--p) 100%);color:#fff;padding:0 2rem}
+.hdr{max-width:1280px;margin:0 auto;padding:2rem 0 2.5rem}
+.logo-row{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}
+.logo-pill{background:var(--p);color:#fff;font-weight:800;font-size:1.05rem;padding:.3rem .75rem;border-radius:8px;border:2px solid rgba(255,255,255,.25)}
+.logo-div{color:rgba(255,255,255,.35);font-size:1.1rem}
+.logo-sub{font-size:.85rem;color:rgba(255,255,255,.55)}
+header h1{font-size:2rem;font-weight:800;letter-spacing:-.5px;margin-bottom:.35rem}
+header h1 span{color:var(--acc)}
+header p{color:rgba(255,255,255,.6);font-size:.9rem}
+
+/* STATS */
+.statsbar{background:#fff;border-bottom:1px solid var(--border)}
+.statsin{max-width:1280px;margin:0 auto;padding:1.1rem 2rem;display:flex;gap:1.75rem;flex-wrap:wrap;align-items:center}
+.stat{display:flex;flex-direction:column;align-items:center;gap:.1rem;min-width:60px}
+.stat-n{font-size:1.55rem;font-weight:800;line-height:1;color:var(--p)}
+.stat-l{font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;color:var(--muted);text-align:center}
+.sdiv{width:1px;height:36px;background:var(--border)}
+.pw{flex:1;min-width:200px}
+.pl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-weight:600;margin-bottom:.35rem}
+.pt{height:8px;background:var(--border);border-radius:99px;overflow:hidden;display:flex}
+.pt div{height:100%}
+.pdone{background:var(--done)}
+.pwip{background:var(--wip)}
+.ptodo{background:var(--todo)}
+.ptbd{background:var(--tbd)}
+
+/* DASHBOARD */
+.dash{max-width:1280px;margin:1.25rem auto 0;padding:0 2rem}
+.dash-grid{display:grid;grid-template-columns:1fr 280px;gap:1rem}
+@media(max-width:800px){.dash-grid{grid-template-columns:1fr}}
+.dash-card{background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:1.1rem 1.25rem}
+.dash-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.dash-title{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);display:flex;align-items:center;gap:.5rem}
+.dash-pill{background:var(--surf);color:var(--p);border-radius:99px;padding:.15rem .55rem;font-size:.68rem;font-weight:700}
+.dash-meta{font-size:.72rem;color:var(--muted)}
+.chart-empty{text-align:center;padding:1.5rem 1rem;color:var(--muted);font-size:.8rem;line-height:1.6}
+.chart-empty code{background:var(--surf);color:var(--p);padding:.1rem .4rem;border-radius:4px;font-size:.75rem;font-family:monospace}
+/* Area bars */
+.abar-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem;font-size:.72rem}
+.abar-lbl{width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3D3060;font-weight:600;flex-shrink:0}
+.abar-track{flex:1;height:8px;background:var(--border);border-radius:99px;overflow:hidden;display:flex}
+.abar-done{background:var(--done);height:100%}
+.abar-wip{background:var(--wip);height:100%}
+.abar-pct{width:28px;text-align:right;color:var(--muted);font-size:.68rem}
+
+/* CONTROLS */
+.ctrl{max-width:1280px;margin:1.25rem auto 0;padding:0 2rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.flbl{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.chip{padding:.3rem .75rem;border-radius:99px;border:1.5px solid var(--border);background:#fff;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s}
+.chip:hover{border-color:var(--p);color:var(--p)}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.chip.on.cdone{background:var(--done);border-color:var(--done)}
+.chip.on.cwip{background:var(--wip);border-color:var(--wip)}
+.chip.on.ctodo{background:var(--todo);border-color:var(--todo)}
+.chip.on.ctbd{background:var(--tbd);border-color:var(--tbd);color:var(--dark)}
+.sw{margin-left:auto;position:relative}
+.sw input{padding:.38rem 1rem .38rem 1.9rem;border:1.5px solid var(--border);border-radius:99px;font-size:.83rem;width:210px;outline:none;transition:border-color .15s}
+.sw input:focus{border-color:var(--p)}
+.si{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none}
+
+/* GRID */
+.grid{max-width:1280px;margin:1.25rem auto 3rem;padding:0 2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1.1rem}
+.empty{grid-column:1/-1;text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-ico{font-size:2rem;margin-bottom:.5rem}
+
+/* CARD */
+.card{background:#fff;border-radius:14px;border:1.5px solid var(--border);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 8px 28px rgba(107,61,255,.13);transform:translateY(-2px)}
+.ch{padding:1rem 1.1rem .8rem;display:flex;gap:.75rem;align-items:flex-start;border-bottom:1px solid var(--border)}
+.cnum{background:var(--p);color:#fff;font-size:.72rem;font-weight:800;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ctw{flex:1;min-width:0}
+.ctitle{font-size:.9rem;font-weight:700;line-height:1.3;margin-bottom:.3rem}
+.cmeta{display:flex;gap:.35rem;flex-wrap:wrap}
+.b{display:inline-flex;align-items:center;gap:.2rem;padding:.18rem .5rem;border-radius:99px;font-size:.7rem;font-weight:700;white-space:nowrap}
+.bdone{background:var(--done-lt);color:var(--done)}
+.bwip{background:var(--wip-lt);color:var(--wip)}
+.btodo{background:var(--todo-lt);color:#5C5480}
+.btbd{background:var(--tbd-lt);color:#8B6914}
+.bhigh{background:var(--high-lt);color:var(--high)}
+.bmed{background:var(--med-lt);color:var(--med)}
+.bdef{background:#F3F0FF;color:var(--muted)}
+.cbody{padding:.9rem 1.1rem;flex:1}
+.cobj{font-size:.8rem;color:var(--muted);line-height:1.5;margin-bottom:.75rem}
+.ilist{display:flex;flex-direction:column;gap:.28rem}
+.irow{display:flex;align-items:center;gap:.45rem;font-size:.76rem}
+.idot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.idot.done{background:var(--done)}.idot.wip{background:var(--wip)}.idot.todo{background:var(--todo)}
+.itext{color:#3D3060}.itext.s{color:var(--muted);text-decoration:line-through}
+.imore{font-size:.73rem;color:var(--muted);margin-top:.25rem;padding-left:1rem}
+.cf{padding:.7rem 1.1rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pmw{flex:1;max-width:130px}
+.pml{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted);margin-bottom:.18rem}
+.pmt{height:5px;background:var(--border);border-radius:99px;overflow:hidden;display:flex}
+.pmt .pdone{background:var(--done)}.pmt .pwip{background:var(--wip)}
+.depb{font-size:.68rem;color:#8B6914;background:#FFF8E1;border-radius:99px;padding:.18rem .5rem}
+.depb.nd{color:var(--muted);background:transparent}
+
+/* MODAL */
+.ov{display:none;position:fixed;inset:0;background:rgba(26,16,51,.55);backdrop-filter:blur(3px);z-index:100;padding:1.5rem;overflow-y:auto;align-items:flex-start;justify-content:center}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:680px;margin:auto;overflow:hidden;box-shadow:0 24px 80px rgba(26,16,51,.3)}
+.mh{background:linear-gradient(135deg,var(--dark),var(--mid));color:#fff;padding:1.4rem;display:flex;gap:.9rem;align-items:flex-start}
+.mn{background:var(--acc);color:var(--dark);font-size:.82rem;font-weight:800;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mt{font-size:1.1rem;font-weight:800;line-height:1.3}
+.ms{font-size:.8rem;color:rgba(255,255,255,.55);margin-top:.25rem}
+.mcl{margin-left:auto;background:rgba(255,255,255,.15);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mcl:hover{background:rgba(255,255,255,.28)}
+.mb{padding:1.4rem}
+.msec{margin-bottom:1.4rem}
+.msec:last-child{margin-bottom:0}
+.mst{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:.6rem}
+.mobj{font-size:.88rem;color:#3D3060;line-height:1.6;background:var(--surf);border-radius:9px;padding:.8rem .95rem;border-left:3px solid var(--p)}
+.mtbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.mtbl th{background:var(--surf);color:var(--muted);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:.55rem .7rem;text-align:left;border-bottom:1.5px solid var(--border)}
+.mtbl td{padding:.6rem .7rem;border-bottom:1px solid var(--border);vertical-align:top}
+.mtbl tr:last-child td{border-bottom:none}
+.mtbl tr:hover td{background:var(--surf)}
+.dlist{display:flex;flex-direction:column;gap:.45rem}
+.ditem{display:flex;gap:.55rem;font-size:.82rem;color:#3D3060;line-height:1.4;align-items:flex-start}
+.dbox{width:15px;height:15px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;margin-top:.1rem}
+.depc{background:#FFF8E1;border:1px solid var(--tbd);border-radius:9px;padding:.75rem .9rem;font-size:.8rem;color:#7A5C0A;display:flex;gap:.55rem;align-items:flex-start}
+
+@media(max-width:640px){
+  header h1{font-size:1.5rem}
+  .grid{grid-template-columns:1fr;padding:0 1rem}
+  .ctrl{padding:0 1rem}
+  .statsin{padding:1rem;gap:1rem}
+  .sw input{width:150px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="logo-row">
+      <span class="logo-pill">wayni</span>
+      <span class="logo-div">|</span>
+      <span class="logo-sub">Engineering &middot; Internal</span>
+    </div>
+    <h1>Deuda <span>T&eacute;cnica</span></h1>
+    <p>Relevamiento y plan de acci&oacute;n del &aacute;rea de IT &mdash; 16 iniciativas &middot; Junio 2026</p>
+  </div>
+</header>
+
+<div class="statsbar">
+  <div class="statsin">
+    <div class="stat"><span class="stat-n" id="sTotal">16</span><span class="stat-l">Iniciativas</span></div>
+    <div class="sdiv"></div>
+    <div class="stat"><span class="stat-n" id="sDone"  style="color:var(--done)">0</span><span class="stat-l">Completadas</span></div>
+    <div class="stat"><span class="stat-n" id="sWip"   style="color:var(--wip)">0</span><span class="stat-l">En Progreso</span></div>
+    <div class="stat"><span class="stat-n" id="sTodo"  style="color:var(--todo)">0</span><span class="stat-l">Por Hacer</span></div>
+    <div class="stat"><span class="stat-n" id="sTbd"   style="color:var(--tbd)">0</span><span class="stat-l">A Definir</span></div>
+    <div class="sdiv"></div>
+    <div class="pw">
+      <div class="pl"><span>Progreso general (items)</span><span id="sPct">0%</span></div>
+      <div class="pt">
+        <div class="pdone" id="pbDone" style="width:0"></div>
+        <div class="pwip"  id="pbWip"  style="width:0"></div>
+        <div class="ptodo" id="pbTodo" style="width:0"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash">
+  <div class="dash-grid">
+    <!-- Evolución temporal -->
+    <div class="dash-card">
+      <div class="dash-hd">
+        <div class="dash-title">&#x1F4C8; Evolución de completitud <span class="dash-pill" id="evo-pill">0 ítems con fecha</span></div>
+        <div class="dash-meta" id="evo-range"></div>
+      </div>
+      <div id="evo-chart"></div>
+    </div>
+    <!-- Progreso por área -->
+    <div class="dash-card">
+      <div class="dash-hd">
+        <div class="dash-title">&#x1F4CA; Progreso por área</div>
+      </div>
+      <div id="area-bars"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <span class="flbl">Estado</span>
+  <button class="chip on" data-st="all">Todos</button>
+  <button class="chip cdone" data-st="wip">&#x1F504; En progreso</button>
+  <button class="chip ctodo" data-st="todo">&#x23F3; Por hacer</button>
+  <button class="chip ctbd"  data-st="tbd">&#x1F50D; A definir</button>
+  <span class="flbl" style="margin-left:.75rem">Prioridad</span>
+  <button class="chip on" data-pr="all">Todas</button>
+  <button class="chip" data-pr="Alta">Alta</button>
+  <button class="chip" data-pr="Media">Media</button>
+  <div class="sw">
+    <span class="si">&#128269;</span>
+    <input type="text" id="search" placeholder="Buscar..."/>
+  </div>
+</div>
+
+<div class="grid" id="grid">
+  <div class="empty" id="emptyMsg" style="display:none">
+    <div class="empty-ico">&#128269;</div>
+    <p>Sin resultados</p>
+  </div>
+</div>
+
+<div class="ov" id="overlay">
+  <div class="modal">
+    <div class="mh">
+      <div class="mn" id="mNum">01</div>
+      <div>
+        <div class="mt" id="mTitle"></div>
+        <div class="ms" id="mSub"></div>
+      </div>
+      <button class="mcl" id="mClose">&times;</button>
+    </div>
+    <div class="mb" id="mBody"></div>
+  </div>
+</div>
+
+<footer style="background:var(--dark);color:rgba(255,255,255,.4);text-align:center;padding:1.1rem;font-size:.76rem">
+  &copy; 2026 Waynimovil &middot; Documentaci&oacute;n interna &middot; Generado junio 2026
+</footer>
+
+<script>
+// DATA:START
+var DATA = [
+  {
+    id:1, title:"Estándares de Reporting y Métricas Clave de IT",
+    prio:"Alta", gs:"wip",
+    obj:"Definir y estandarizar las métricas clave del área de IT para medir el progreso y la salud de todos los equipos: QA, Soporte, Desarrollo, Velocity, etc. Los reportes deben ser públicos y accesibles para toda la compañía.",
+    items:[
+      {n:"Definición de métricas clave de IT", s:"todo", p:"Alta", d:"Incluye la definición de todas las métricas para medir el progreso de IT: QA, Soporte, Desarrollo, Velocity, etc.", dep:"", date:""},
+      {n:"Reportes de sprint", s:"done", p:"Alta", d:"", dep:"", date:"2025-10"},
+      {n:"Reportes de soporte", s:"done", p:"Media", d:"", dep:"", date:""},
+      {n:"Reportes de métricas de desarrollo", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Qué herramienta se usará para dashboards? (¿Notion, Confluence, herramienta BI?)",
+    "¿Quién es el owner de cada tipo de reporte?",
+    "¿Con qué cadencia se publican los reportes de sprint y de soporte?"
+    ],
+    extdep:""
+  },
+  {
+    id:2, title:"Plan de Transición Tincho",
+    prio:"Alta", gs:"wip",
+    obj:"Gestionar la transición ordenada de las responsabilidades de Tincho, priorizando las tareas críticas primero. Duración estimada: ~8 meses.",
+    items:[
+      {n:"Transición tareas críticas", s:"wip", p:"Alta", d:"", dep:"", date:""},
+      {n:"Transición tareas medias", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Transición tareas bajas", s:"todo", p:"Baja", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Qué tareas específicas entran en cada categoría (crítica / media / baja)?",
+    "¿Quiénes son los receptores de cada tarea?",
+    "¿Existe un documento de knowledge transfer asociado a cada ítem?"
+    ],
+    extdep:""
+  },
+  {
+    id:3, title:"Migración Core Conexa",
+    prio:"Alta", gs:"wip",
+    obj:"Migrar los servicios críticos del core actual (Conexa) hacia la nueva plataforma. Duración estimada: ~4 meses.",
+    items:[
+      {n:"Definición de plan", s:"wip", p:"Alta", d:"", dep:"", date:""},
+      {n:"BO — Módulo conciliación", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Migración de servicios COELSA", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Migración de servicios POMELO", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Migración de servicios VOII", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Migración de cash in", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Migración de cash out", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Migración de cuentas", s:"todo", p:"—", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Cuál es el orden de migración de los servicios?",
+    "¿Hay un plan de rollback para cada servicio migrado?",
+    "¿Qué criterios definen que una migración está \"completa\"?",
+    "Asignar prioridades individuales a cada servicio."
+    ],
+    extdep:""
+  },
+  {
+    id:4, title:"Nueva Estructura de SQUADs",
+    prio:"Alta", gs:"wip",
+    obj:"Reorganizar los equipos en SQUADs especializados (Billetera, Préstamos, Soporte) e implementar la agilidad v2 con el onboarding del TPM.",
+    items:[
+      {n:"División de equipos y sprints", s:"done", p:"Alta", d:"", dep:"", date:""},
+      {n:"Capacitación al equipo de Billetera", s:"wip", p:"Alta", d:"", dep:"", date:""},
+      {n:"Capacitación al equipo de Soporte", s:"todo", p:"Alta", d:"Capacitar al equipo en temas clave de Billetera y Préstamos, incluyendo conocimiento del front para que Lucas y Caro puedan delegar esos temas.", dep:"", date:""},
+      {n:"Capacitación al equipo de Préstamos", s:"wip", p:"Alta", d:"", dep:"", date:""},
+      {n:"Implementación de agilidad v2", s:"wip", p:"Alta", d:"", dep:"", date:""},
+      {n:"Contratación y onboarding TPM", s:"wip", p:"Alta", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Qué contenidos específicos incluye la capacitación de cada equipo?",
+    "¿Qué significa \"agilidad v2\" en detalle? (ceremonias, cadencia, herramientas)",
+    "¿El TPM ya tiene fecha de inicio?"
+    ],
+    extdep:""
+  },
+  {
+    id:5, title:"Plan de Estabilización de Soporte",
+    prio:"Alta", gs:"wip",
+    obj:"Profesionalizar y estabilizar el equipo de soporte mediante SLAs formales, dashboards de KPIs, monitoreo proactivo, guardias y un proceso claro de comunicación con proveedores externos.",
+    items:[
+      {n:"Definición de SLAs v2", s:"wip", p:"Media", d:"Deben quedar públicos en un documento para visualización de toda la compañía (puede ser en la wiki).", dep:"", date:""},
+      {n:"Construcción de dashboards de KPIs", s:"wip", p:"Media", d:"KPIs clave sobre la performance del equipo de soporte.", dep:"", date:""},
+      {n:"Guardias Pasivas", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Monitoreo proactivo v1", s:"wip", p:"Alta", d:"Monitoreo de los procesos clave del Core. Hoy solo hay CloudWatch y ninguna alerta proactiva.", dep:"", date:""},
+      {n:"Monitoreo proactivo v2", s:"todo", p:"Alta", d:"", dep:"ELK implementado (ver área 08)", date:""},
+      {n:"Proceso de comunicación con proveedores", s:"todo", p:"Media", d:"Soporte debe ser el punto de contacto con todos los proveedores externos (Pomelo, Coelsa, etc.).", dep:"", date:""},
+      {n:"Relevar casos para mapearlos en el BO", s:"todo", p:"Media", d:"", dep:"Equipo de Core", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Dónde se publican los SLAs? (Confluence, Notion, etc.)",
+    "¿Cuál es el esquema de guardias? (rotación, horarios, compensación)",
+    "¿Qué proveedores externos entran en el proceso formal de comunicación?"
+    ],
+    extdep:""
+  },
+  {
+    id:6, title:"Plan de Migración del Monolito",
+    prio:"Media", gs:"todo",
+    obj:"Migrar el monolito actual hacia una arquitectura de microservicios de forma gradual, incluyendo la estrategia de datos.",
+    items:[
+      {n:"Definición e implementación de estrategia de migración", s:"todo", p:"Media", d:"Requiere un assessment detallado de Martín, Juanma y Ger.", dep:"", date:""},
+      {n:"Migración gradual a microservicios", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Migración gradual de datos", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Qué patrón de migración se usará? (Strangler Fig, modular monolith, etc.)",
+    "¿Cuáles son los límites de contexto (bounded contexts) identificados?",
+    "¿Cuál es el primer servicio candidato a extraer?",
+    "¿Existe una estrategia de migración de datos (dual-write, event sourcing, etc.)?"
+    ],
+    extdep:""
+  },
+  {
+    id:7, title:"Plan de Manejo de Contenido Dinámico (CMS, Internacionalización)",
+    prio:"Media", gs:"wip",
+    obj:"Implementar una solución de contenido dinámico que permita gestionar landings, cards y variables críticas sin necesidad de deploys, más un sistema de internacionalización para soporte multi-idioma.",
+    items:[
+      {n:"Landings MoEngage", s:"wip", p:"Media", d:"", dep:"", date:""},
+      {n:"Cards MoEngage", s:"wip", p:"Media", d:"", dep:"", date:""},
+      {n:"Sistema de internacionalización", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Apificar variables críticas", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Qué variables críticas están actualmente hardcodeadas y necesitan ser apificadas?",
+    "¿Qué idiomas/locales son target para la internacionalización?",
+    "¿MoEngage es la herramienta definitiva para CMS o se evalúa otra?"
+    ],
+    extdep:""
+  },
+  {
+    id:8, title:"Plan de Monitoreo y Logging",
+    prio:"Alta", gs:"wip",
+    obj:"Implementar una plataforma centralizada de observabilidad (ELK stack) con dashboards, alertas proactivas, health checks de infra y APIs, y capacidad de gestión de pods/clusters sin intervención del DevOps.",
+    items:[
+      {n:"Evaluación y selección de herramientas", s:"done", p:"Alta", d:"Incluye herramienta con UI para ver vida de pods/clusters y reiniciar contenedores sin DevOps (opciones: Portainer, Kubernetes UI).", dep:"Contratación DevOps full time", date:""},
+      {n:"Deploy de ELK en AWS", s:"wip", p:"Alta", d:"Elasticsearch, Logstash, Kibana desplegados en AWS.", dep:"", date:""},
+      {n:"Set up de ELK", s:"todo", p:"Alta", d:"Configuración post-deploy.", dep:"", date:""},
+      {n:"Configuración de dashboards de monitoreo", s:"todo", p:"Alta", d:"", dep:"", date:""},
+      {n:"Set up de alertas", s:"todo", p:"Alta", d:"", dep:"", date:""},
+      {n:"Set up de health checks", s:"todo", p:"Alta", d:"No solo APIs: también infra (pods, load balancers, bastiones, BBDDs, nodos, etc.).", dep:"", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Se optó por Portainer o la UI de Kubernetes? ¿Está ya contratado el segundo DevOps?",
+    "¿Cuáles son los SLAs de las alertas? (tiempo de respuesta esperado por severidad)",
+    "¿Qué logs se ingestan primero en ELK?"
+    ],
+    extdep:""
+  },
+  {
+    id:9, title:"Plan de Control de Calidad (QA & QC)",
+    prio:"Alta", gs:"todo",
+    obj:"Establecer una estrategia integral de calidad: procesos de QA/QC, análisis estático con SonarQube, quality gates, testing automatizado (unitario e integración) y pipeline de CI/CD con testing integrado.",
+    items:[
+      {n:"Definición e implementación de estrategia de QA y QC", s:"todo", p:"Alta", d:"", dep:"Contratación DevOps full time", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"Alta", d:"", dep:"", date:""},
+      {n:"Implementación de SonarQube", s:"todo", p:"Media", d:"Evaluar compra de versión Developer (la Community tiene limitaciones).", dep:"", date:""},
+      {n:"Implementación de Quality Gates", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Implementación de Unit Testing", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Implementación de Tests de integración", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Integración con CI/CD", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Contratación y onboarding QA", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Se compra SonarQube Developer o se continúa con Community?",
+    "¿Cuáles son los quality gates mínimos aceptables para un merge?",
+    "¿Qué cobertura de tests es el objetivo inicial (% de cobertura)?",
+    "¿Se contrata un QA interno o se terceriza?"
+    ],
+    extdep:""
+  },
+  {
+    id:10, title:"Plan de Mejora de Procesos de Desarrollo",
+    prio:"Alta", gs:"wip",
+    obj:"Estandarizar los procesos de desarrollo del equipo: implementar GitFlow, formalizar el proceso de code reviews y PRs, y asegurar que el equipo esté capacitado en las nuevas prácticas.",
+    items:[
+      {n:"Definición e implementación de GitFlow", s:"todo", p:"Alta", d:"", dep:"", date:""},
+      {n:"Definición e implementación del proceso de code reviews y PRs", s:"wip", p:"Alta", d:"", dep:"", date:""},
+      {n:"Documentación y capacitación al equipo", s:"wip", p:"Alta", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Qué variante de GitFlow se adopta? (trunk-based, feature branches, release branches)",
+    "¿Cuántos reviewers mínimos se requieren por PR?",
+    "¿Se implementan branch protection rules en GitHub?",
+    "¿Existe un template de PR?"
+    ],
+    extdep:""
+  },
+  {
+    id:11, title:"Plan de Estabilización de DevOps — Infraestructura",
+    prio:"Alta", gs:"todo",
+    obj:"Realizar un assessment completo del estado de la infraestructura actual, estandarizar variables de entorno, optimizar costos e implementar los hallazgos para estabilizar la plataforma.",
+    items:[
+      {n:"Assessment completo del estado de infra", s:"todo", p:"Alta", d:"Prioridad urgente. Analizar tablas, servicios y UEIs. Muchos incidentes están relacionados con la infra.", dep:"Contratación DevOps full time", date:""},
+      {n:"Estandarización de variables de entorno", s:"todo", p:"Media", d:"Variables dispersas en Terraform, repos de GitHub, etc. Complejo hacer tracking.", dep:"", date:""},
+      {n:"Implementar hallazgos del assessment", s:"todo", p:"Media", d:"", dep:"Assessment completado", date:""},
+      {n:"Definir estrategia de optimización de costos", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Ya está en curso la contratación del segundo DevOps?",
+    "¿Existe una herramienta centralizada para gestión de variables de entorno? (HashiCorp Vault, AWS Secrets Manager, etc.)",
+    "¿Cuál es el baseline de costos actual en AWS?"
+    ],
+    extdep:"Contratación de un DevOps full time adicional es prerequisito para el ítem 1."
+  },
+  {
+    id:12, title:"Plan de Estabilización de DevOps — CI/CD Pipelines",
+    prio:"Alta", gs:"wip",
+    obj:"Seleccionar e implementar herramientas de CI/CD, configurar ambientes (QA, staging), automatizar builds y deploys con rollback, e integrar testing automatizado en los pipelines.",
+    items:[
+      {n:"Evaluación y selección de herramientas de CI/CD", s:"todo", p:"Media", d:"", dep:"Contratación DevOps full time", date:""},
+      {n:"Set up de ambientes (QA, staging, etc.)", s:"wip", p:"Alta", d:"", dep:"", date:""},
+      {n:"Creación de builds automáticos por microservicio", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Testing automatizado integrado en pipelines", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Automatización de deploys con rollbacks", s:"todo", p:"Media", d:"Ya existe un pipeline creado el año pasado; por seguridad solo lo ejecutan Tincho o Chivi. Sumar a Ger. Mejora: rollbacks también por tags (no solo commits).", dep:"", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Qué herramienta de CI/CD se evalúa? (GitHub Actions, ArgoCD, Jenkins, etc.)",
+    "¿Cuántos ambientes se necesitan? (dev, QA, staging, prod)",
+    "¿Se documenta el pipeline existente antes de modificarlo?",
+    "¿Cuándo se le da acceso a Ger al pipeline de deploy?"
+    ],
+    extdep:""
+  },
+  {
+    id:13, title:"Plan de Estabilización de Seguridad",
+    prio:"Alta", gs:"todo",
+    obj:"Realizar un assessment de seguridad completo y un PenTest, implementar sus hallazgos, establecer estándares de desarrollo seguro, controles en CI/CD, IAM y política de encriptación de datos.",
+    items:[
+      {n:"Assessment de seguridad completo", s:"todo", p:"Alta", d:"", dep:"Contratación horas DevSecOps", date:""},
+      {n:"PenTest", s:"todo", p:"Alta", d:"", dep:"", date:""},
+      {n:"Implementar hallazgos del assessment", s:"todo", p:"Alta", d:"", dep:"Assessment completado", date:""},
+      {n:"Implementar hallazgos del PenTest", s:"todo", p:"Alta", d:"", dep:"PenTest completado", date:""},
+      {n:"Implementar estándares de desarrollo seguro", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Implementar controles de seguridad en CI/CD", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Definir y establecer IAM", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Definir política de encriptación de datos", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Se contrata un DevSecOps externo o se busca un perfil interno?",
+    "¿Cuál es el alcance del PenTest? (aplicaciones web, APIs, infra, etc.)",
+    "¿Qué estándares de desarrollo seguro se adoptan? (OWASP, NIST, etc.)",
+    "¿IAM incluye revisión de roles en AWS y en aplicaciones?"
+    ],
+    extdep:"Contratación de horas de un DevSecOps (puede ser consultoría externa)."
+  },
+  {
+    id:14, title:"Proyectos de AI",
+    prio:"Media", gs:"wip",
+    obj:"Evaluar e implementar herramientas de inteligencia artificial para mejorar el proceso de desarrollo interno, incluyendo el chatbot ya en progreso y futuros proyectos a definir.",
+    items:[
+      {n:"Evaluación y selección de herramientas", s:"todo", p:"Media", d:"Hoy no hay recursos capacitados para llevar adelante esto. Podría tomarlo Martín.", dep:"", date:""},
+      {n:"Implementar herramientas para mejorar el proceso de desarrollo", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Implementación de ChatBot", s:"wip", p:"Media", d:"", dep:"", date:""},
+      {n:"Proyecto con AI [A DEFINIR]", s:"todo", p:"Media", d:"", dep:"", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"Media", d:"", dep:"", date:""}
+    ],
+    dec:[
+    "¿Martín toma ownership de la evaluación de herramientas?",
+    "¿Cuál es el caso de uso del ChatBot? (soporte, interno, clientes)",
+    "¿Qué proyectos concretos entran en el ítem \"A DEFINIR\"?",
+    "¿Se evalúan herramientas para el proceso de desarrollo? (GitHub Copilot, Cursor, etc.)"
+    ],
+    extdep:""
+  },
+  {
+    id:15, title:"PCI (A Definir)",
+    prio:"—", gs:"tbd",
+    obj:"Definir la estrategia y el roadmap para alcanzar la certificación PCI DSS. Esta área está pendiente de definición estratégica.",
+    items:[
+
+    ],
+    dec:[
+
+    ],
+    extdep:"Contratación de un DevSecOps full time."
+  },
+  {
+    id:16, title:"Data Analytics (A Definir)",
+    prio:"—", gs:"todo",
+    obj:"Construir la capacidad de data analytics de la compañía: selección de herramientas, estrategia de data collection, Data Warehouse, dashboards de BI y Machine Learning. Esta área está pendiente de definición estratégica y liderazgo.",
+    items:[
+      {n:"Evaluación y selección de herramientas", s:"todo", p:"—", d:"", dep:"Líder de Data contratado", date:""},
+      {n:"Definición e implementación de estrategia de data collection y analysis", s:"todo", p:"—", d:"", dep:"Líder de Data contratado", date:""},
+      {n:"Implementación de Data Warehouse", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Implementación de dashboards de BI", s:"todo", p:"—", d:"", dep:"Data Warehouse implementado", date:""},
+      {n:"Implementación de ML", s:"todo", p:"—", d:"", dep:"Data Warehouse implementado", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"—", d:"", dep:"", date:""}
+    ],
+    dec:[
+
+    ],
+    extdep:"Creación del área de Data y contratación de un Líder de Data."
+  },
+  {
+    id:17, title:"Otro, prueba",
+    prio:"—", gs:"todo",
+    obj:"Tarea nueva de prueba",
+    items:[
+      {n:"Evaluación y selección de herramientas", s:"todo", p:"—", d:"", dep:"Líder de Data contratado", date:""},
+      {n:"Definición e implementación de estrategia de data collection y analysis", s:"todo", p:"—", d:"", dep:"Líder de Data contratado", date:""},
+      {n:"Implementación de Data Warehouse", s:"todo", p:"—", d:"", dep:"", date:""},
+      {n:"Implementación de dashboards de BI", s:"todo", p:"—", d:"", dep:"Data Warehouse implementado", date:""},
+      {n:"Implementación de ML", s:"todo", p:"—", d:"", dep:"Data Warehouse implementado", date:""},
+      {n:"Documentación y capacitación al equipo", s:"todo", p:"—", d:"", dep:"", date:""}
+    ],
+    dec:[
+
+    ],
+    extdep:"Justificar los gastos en comité"
+  }
+];
+var TIMELINE = [
+  {month:"2025-10", completed:1, cumulative:1}
+];
+// DATA:END
+
+// ── helpers ──────────────────────────────────────────────
+var SL = {done:'Completado', wip:'En progreso', todo:'Por hacer', tbd:'A definir'};
+var SE = {done:'&#x2705;', wip:'&#x1F504;', todo:'&#x23F3;', tbd:'&#x1F50D;'};
+var SBC= {done:'bdone', wip:'bwip', todo:'btodo', tbd:'btbd'};
+var PBC= {'Alta':'bhigh', 'Media':'bmed', 'Baja':'bdef', 'Alta/Media':'bhigh', 'Media/Alta':'bhigh', '—':'bdef'};
+var DC = {done:'done', wip:'wip', todo:'todo', tbd:'todo'};
+
+function counts(items) {
+  var d=0, w=0, t=0;
+  for(var i=0;i<items.length;i++){
+    if(items[i].s==='done') d++;
+    else if(items[i].s==='wip') w++;
+    else t++;
+  }
+  return {d:d, w:w, t:t, total:items.length};
+}
+
+function pct(n, total) { return total ? Math.round(n/total*100) : 0; }
+
+function badge(cls, emoji, label) {
+  return '<span class="b '+cls+'">'+emoji+' '+label+'</span>';
+}
+
+// ── card ─────────────────────────────────────────────────
+function cardHTML(a) {
+  var c = counts(a.items);
+  var pd = pct(c.d, c.total);
+  var pw = pct(c.w, c.total);
+  var hasDep = a.extdep || a.items.some(function(i){return i.dep;});
+
+  var visible = a.items.slice(0,4);
+  var more = a.items.length - visible.length;
+  var iHTML = '';
+  for(var i=0;i<visible.length;i++){
+    var it = visible[i];
+    iHTML += '<div class="irow">'
+      + '<span class="idot '+DC[it.s]+'"></span>'
+      + '<span class="itext'+(it.s==='done'?' s':'')+'">'+it.n+'</span>'
+      + '</div>';
+  }
+  if(more > 0) iHTML += '<div class="imore">+'+more+' item'+(more>1?'s':'')+' mas</div>';
+
+  return '<div class="card" data-id="'+a.id+'" data-gs="'+a.gs+'" data-pr="'+a.prio+'">'
+    + '<div class="ch">'
+    + '<div class="cnum">'+('0'+a.id).slice(-2)+'</div>'
+    + '<div class="ctw">'
+    + '<div class="ctitle">'+a.title+'</div>'
+    + '<div class="cmeta">'+badge(SBC[a.gs],SE[a.gs],SL[a.gs])+badge(PBC[a.prio],'&#x26A1;',a.prio)+'</div>'
+    + '</div></div>'
+    + '<div class="cbody">'
+    + '<p class="cobj">'+a.obj.slice(0,155)+(a.obj.length>155?'...' : '')+'</p>'
+    + '<div class="ilist">'+iHTML+'</div>'
+    + '</div>'
+    + '<div class="cf">'
+    + '<div class="pmw">'
+    + '<div class="pml"><span>'+c.d+'/'+c.total+' completados</span><span>'+pd+'%</span></div>'
+    + '<div class="pmt"><div class="pdone" style="width:'+pd+'%"></div><div class="pwip" style="width:'+pw+'%"></div></div>'
+    + '</div>'
+    + (hasDep ? '<span class="depb">&#x26A0;&#xFE0F; Dependencias</span>' : '<span class="depb nd">Sin bloqueos</span>')
+    + '</div>'
+    + '</div>';
+}
+
+// ── stats ────────────────────────────────────────────────
+function renderStats() {
+  var done=0, wip=0, todo=0, tbd=0;
+  var iDone=0, iWip=0, iTodo=0, iTotal=0;
+  for(var i=0;i<DATA.length;i++){
+    var a = DATA[i];
+    if(a.gs==='done') done++;
+    else if(a.gs==='wip') wip++;
+    else if(a.gs==='todo') todo++;
+    else tbd++;
+    var c = counts(a.items);
+    iDone += c.d; iWip += c.w; iTodo += c.t; iTotal += c.total;
+  }
+  document.getElementById('sDone').textContent = done;
+  document.getElementById('sWip').textContent  = wip;
+  document.getElementById('sTodo').textContent = todo;
+  document.getElementById('sTbd').textContent  = tbd;
+  var pd = pct(iDone, iTotal);
+  var pw = pct(iWip,  iTotal);
+  var pt = pct(iTodo, iTotal);
+  document.getElementById('sPct').textContent  = pd+'% done';
+  document.getElementById('pbDone').style.width = pd+'%';
+  document.getElementById('pbWip').style.width  = pw+'%';
+  document.getElementById('pbTodo').style.width = pt+'%';
+}
+
+// ── grid ─────────────────────────────────────────────────
+function renderGrid(list) {
+  var grid = document.getElementById('grid');
+  var old = grid.querySelectorAll('.card');
+  for(var i=0;i<old.length;i++) old[i].parentNode.removeChild(old[i]);
+
+  var emptyMsg = document.getElementById('emptyMsg');
+  if(list.length === 0) {
+    emptyMsg.style.display = 'block';
+    return;
+  }
+  emptyMsg.style.display = 'none';
+
+  var frag = document.createDocumentFragment();
+  var tmp = document.createElement('div');
+  for(var i=0;i<list.length;i++){
+    tmp.innerHTML = cardHTML(list[i]);
+    var card = tmp.firstElementChild;
+    (function(id){
+      card.addEventListener('click', function(){ openModal(id); });
+    })(list[i].id);
+    frag.appendChild(card);
+  }
+  grid.appendChild(frag);
+}
+
+// ── filter ───────────────────────────────────────────────
+var activeGs = 'all';
+var activePr = 'all';
+var searchQ  = '';
+
+function applyFilters() {
+  var list = DATA.filter(function(a){
+    if(activeGs !== 'all' && a.gs !== activeGs) return false;
+    if(activePr !== 'all' && a.prio.indexOf(activePr) === -1) return false;
+    if(searchQ) {
+      var q = searchQ.toLowerCase();
+      var hit = a.title.toLowerCase().indexOf(q) !== -1
+             || a.obj.toLowerCase().indexOf(q) !== -1;
+      if(!hit) {
+        for(var i=0;i<a.items.length;i++){
+          if(a.items[i].n.toLowerCase().indexOf(q) !== -1){ hit=true; break; }
+        }
+      }
+      if(!hit) return false;
+    }
+    return true;
+  });
+  renderGrid(list);
+}
+
+document.querySelectorAll('[data-st]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('[data-st]').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    activeGs = btn.getAttribute('data-st');
+    applyFilters();
+  });
+});
+document.querySelectorAll('[data-pr]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('[data-pr]').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    activePr = btn.getAttribute('data-pr');
+    applyFilters();
+  });
+});
+document.getElementById('search').addEventListener('input', function(e){
+  searchQ = e.target.value.trim();
+  applyFilters();
+});
+
+// ── modal ────────────────────────────────────────────────
+function openModal(id) {
+  var area = null;
+  for(var i=0;i<DATA.length;i++){ if(DATA[i].id===id){ area=DATA[i]; break; } }
+  if(!area) return;
+
+  var c = counts(area.items);
+  document.getElementById('mNum').innerHTML = ('0'+area.id).slice(-2);
+  document.getElementById('mTitle').textContent = area.title;
+  document.getElementById('mSub').textContent = area.items.length+' items · Prioridad: '+area.prio+' · '+SL[area.gs];
+
+  var rows = '';
+  for(var i=0;i<area.items.length;i++){
+    var it = area.items[i];
+    rows += '<tr>'
+      + '<td>'+badge(SBC[it.s],SE[it.s],SL[it.s])+'</td>'
+      + '<td>'+it.n+'</td>'
+      + '<td>'+badge(PBC[it.p],'&#x26A1;',it.p)+'</td>'
+      + '<td style="color:var(--muted);font-size:.76rem">'+(it.dep||'')+'</td>'
+      + '</tr>';
+  }
+
+  var decs = '';
+  for(var i=0;i<area.dec.length;i++){
+    decs += '<div class="ditem"><div class="dbox"></div><span>'+area.dec[i]+'</span></div>';
+  }
+
+  var depSec = area.extdep
+    ? '<div class="msec"><div class="mst">Dependencias externas</div><div class="depc">&#x26A0;&#xFE0F; '+area.extdep+'</div></div>'
+    : '';
+
+  document.getElementById('mBody').innerHTML =
+    '<div class="msec"><div class="mst">Objetivo</div><div class="mobj">'+area.obj+'</div></div>'
+    + '<div class="msec"><div class="mst">Items — '+c.d+'/'+c.total+' completados &middot; '+c.w+' en progreso &middot; '+c.t+' por hacer</div>'
+    + '<div class="pt" style="margin-bottom:.75rem">'
+    + '<div class="pdone" style="width:'+pct(c.d,c.total)+'%"></div>'
+    + '<div class="pwip"  style="width:'+pct(c.w,c.total)+'%"></div>'
+    + '<div class="ptodo" style="width:'+pct(c.t,c.total)+'%"></div>'
+    + '</div>'
+    + '<table class="mtbl"><thead><tr><th>Estado</th><th>Item</th><th>Prioridad</th><th>Dependencias</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    + depSec
+    + '<div class="msec"><div class="mst">Decisiones pendientes</div><div class="dlist">'+decs+'</div></div>';
+
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('mClose').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', function(e){
+  if(e.target === document.getElementById('overlay')) closeModal();
+});
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── Gráfico de evolución ──────────────────────────────────
+function monthRange(first, last) {
+  var months = [];
+  var p = first.split('-'); var y=parseInt(p[0]), m=parseInt(p[1]);
+  var q = last.split('-');  var ey=parseInt(q[0]), em=parseInt(q[1]);
+  while(y < ey || (y===ey && m<=em)){
+    months.push(y+'-'+(m<10?'0':'')+m);
+    m++; if(m>12){m=1;y++;}
+  }
+  return months;
+}
+
+var MONTH_ES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+function renderEvolution() {
+  var el   = document.getElementById('evo-chart');
+  var pill = document.getElementById('evo-pill');
+  var rng  = document.getElementById('evo-range');
+
+  var totalItems = DATA.reduce(function(s,a){ return s+a.items.length; },0);
+  var withDate   = DATA.reduce(function(s,a){ return s+a.items.filter(function(i){return i.s==='done'&&i.date;}).length; },0);
+  pill.textContent = withDate + ' ítems con fecha';
+
+  if(!TIMELINE || !TIMELINE.length){
+    el.innerHTML = '<div class="chart-empty">'
+      + '&#x1F4C5; Aún no hay ítems completados con fecha registrada.<br>'
+      + 'Al marcar un ítem como <strong>✅</strong>, agregá la fecha en la columna <code>Fecha</code> del README.md<br>'
+      + 'Formato: <code>YYYY-MM-DD</code> &nbsp;·&nbsp; Luego corré <code>node build.js</code>'
+      + '</div>';
+    rng.textContent = '';
+    return;
+  }
+
+  var today  = new Date().toISOString().slice(0,7);
+  var months = monthRange(TIMELINE[0].month, today);
+  var N      = months.length;
+
+  // Construir mapa acumulado, rellenando meses sin actividad
+  var cumMap = {};
+  TIMELINE.forEach(function(t){ cumMap[t.month]=t.cumulative; });
+  var lastCum = 0;
+  var values = months.map(function(mo){
+    if(cumMap[mo]!==undefined) lastCum=cumMap[mo];
+    return lastCum;
+  });
+
+  var lastVal  = values[values.length-1];
+  var pctDone  = Math.round(lastVal/totalItems*100);
+  var firstMo  = TIMELINE[0].month.split('-');
+  var lastMo   = today.split('-');
+  rng.textContent = MONTH_ES[parseInt(firstMo[1])-1]+' '+firstMo[0]+' → '+MONTH_ES[parseInt(lastMo[1])-1]+' '+lastMo[0];
+
+  // SVG dimensions
+  var W=560, H=140, PL=32, PR=16, PT=12, PB=28;
+  var PW=W-PL-PR, PH=H-PT-PB;
+
+  var xPos = function(i){ return PL + (N>1 ? PW*i/(N-1) : PW/2); };
+  var yPos = function(v){ return PT + PH - (PH*(v/totalItems)); };
+
+  // Puntos para polilínea
+  var pts = values.map(function(v,i){ return xPos(i).toFixed(1)+','+yPos(v).toFixed(1); }).join(' ');
+  var x0=xPos(0).toFixed(1), x1=xPos(N-1).toFixed(1), yBase=(PT+PH).toFixed(1);
+  var area = 'M'+x0+','+yPos(values[0]).toFixed(1)+' L'+pts.replace(/ /g,' L')+' L'+x1+','+yBase+' L'+x0+','+yBase+' Z';
+
+  // Etiquetas del eje X (máx 8)
+  var step = Math.max(1, Math.ceil(N/7));
+  var xlbls = '';
+  months.forEach(function(mo,i){
+    if(i%step!==0 && i!==N-1) return;
+    var p=mo.split('-');
+    var lbl=MONTH_ES[parseInt(p[1])-1]+(i===0||parseInt(p[1])===1?' '+p[0]:'');
+    xlbls+='<text x="'+xPos(i).toFixed(1)+'" y="'+(PT+PH+18)+'" text-anchor="middle" font-size="9" fill="#9B8EC4">'+lbl+'</text>';
+  });
+
+  // Etiquetas eje Y
+  var ylbls = [0, Math.round(totalItems/2), totalItems].map(function(v){
+    return '<text x="'+(PL-4)+'" y="'+(yPos(v)+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="#9B8EC4">'+v+'</text>';
+  }).join('');
+
+  // Líneas de grid horizontales
+  var grid = [0, Math.round(totalItems/2), totalItems].map(function(v){
+    return '<line x1="'+PL+'" y1="'+yPos(v).toFixed(1)+'" x2="'+(PL+PW)+'" y2="'+yPos(v).toFixed(1)+'" stroke="#E4DEFF" stroke-width="1"/>';
+  }).join('');
+
+  // Anotación del último punto
+  var cx=xPos(N-1).toFixed(1), cy=yPos(lastVal).toFixed(1);
+  var annotX = parseFloat(cx)>(PL+PW-70) ? parseFloat(cx)-72 : parseFloat(cx)+8;
+
+  el.innerHTML =
+    '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">'
+    +'<defs>'
+    +'<linearGradient id="evoGrad" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0%" stop-color="#6B3DFF" stop-opacity=".2"/>'
+    +'<stop offset="100%" stop-color="#6B3DFF" stop-opacity="0"/>'
+    +'</linearGradient>'
+    +'</defs>'
+    // Scope line (capacidad total)
+    +'<line x1="'+PL+'" y1="'+yPos(totalItems).toFixed(1)+'" x2="'+(PL+PW)+'" y2="'+yPos(totalItems).toFixed(1)+'" stroke="#00D4AA" stroke-width="1.5" stroke-dasharray="5,3"/>'
+    +'<text x="'+(PL+PW+3)+'" y="'+(yPos(totalItems)+4).toFixed(1)+'" font-size="8" fill="#00D4AA" font-weight="700">'+totalItems+'</text>'
+    // Grid
+    + grid
+    // Area fill
+    +'<path d="'+area+'" fill="url(#evoGrad)"/>'
+    // Línea
+    +'<polyline points="'+pts+'" fill="none" stroke="#6B3DFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+    // Punto final
+    +'<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#6B3DFF" stroke="#fff" stroke-width="1.5"/>'
+    // Anotación
+    +'<text x="'+annotX+'" y="'+(parseFloat(cy)+4).toFixed(1)+'" font-size="10" font-weight="700" fill="#6B3DFF">'+lastVal+' ('+pctDone+'%)</text>'
+    // Ejes
+    + xlbls + ylbls
+    +'</svg>';
+}
+
+// ── Barras de progreso por área ───────────────────────────
+function renderAreaBars() {
+  var el = document.getElementById('area-bars');
+  var html = '';
+  DATA.forEach(function(a){
+    var c = counts(a.items);
+    var pd = c.total ? Math.round(c.d/c.total*100) : 0;
+    var pw = c.total ? Math.round(c.w/c.total*100) : 0;
+    // Titulo corto: quitar prefijo "Plan de ", "Implementación de ", etc.
+    var lbl = a.title.replace(/^Plan\s+(de\s+)?/i,'').replace(/^Implementaci[oó]n\s+de\s+/i,'');
+    if(lbl.length>20) lbl=lbl.slice(0,19)+'…';
+    html += '<div class="abar-row">'
+      +'<div class="abar-lbl" title="'+a.title+'">'+a.id+'. '+lbl+'</div>'
+      +'<div class="abar-track">'
+      +'<div class="abar-done" style="width:'+pd+'%"></div>'
+      +'<div class="abar-wip"  style="width:'+pw+'%"></div>'
+      +'</div>'
+      +'<div class="abar-pct">'+pd+'%</div>'
+      +'</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ── init ─────────────────────────────────────────────────
+renderStats();
+renderEvolution();
+renderAreaBars();
+renderGrid(DATA);
+</script>
+</body>
+</html>
