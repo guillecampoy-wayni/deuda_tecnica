@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Deuda Técnica — Wayni</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <div class="hdr">
+      <div class="hdr-l">
+        <button id="hdr-back" class="btn btn-o" style="display:none;padding:.3rem .6rem">← Volver</button>
+        <h1 id="hdr-title">Deuda <span>Técnica</span></h1>
+      </div>
+      <div class="hdr-r">
+        <button id="btn-export-all" class="btn btn-o">📤 Exportar READMEs</button>
+        <button id="btn-new-area" class="btn btn-p">+ Nueva Área</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard">
+    <div class="stats">
+      <div class="stats-in">
+        <div class="stat"><span class="stat-n" id="sTotal">—</span><span class="stat-l">Iniciativas</span></div>
+        <div class="sdiv"></div>
+        <div class="stat"><span class="stat-n" id="sDone">0</span><span class="stat-l">Completadas</span></div>
+        <div class="stat"><span class="stat-n" id="sWip">0</span><span class="stat-l">En Progreso</span></div>
+        <div class="stat"><span class="stat-n" id="sTodo">0</span><span class="stat-l">Por Hacer</span></div>
+        <div class="stat"><span class="stat-n" id="sTbd">0</span><span class="stat-l">A Definir</span></div>
+        <div class="sdiv"></div>
+        <div class="pw">
+          <div class="pl"><span>Progreso general</span><span id="sPct">—</span></div>
+          <div class="pt">
+            <div class="pdone" id="pbDone" style="width:0"></div>
+            <div class="pwip"  id="pbWip"  style="width:0"></div>
+            <div class="ptodo" id="pbTodo" style="width:0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash">
+      <div class="dash-top">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">📈 Evolución de completitud <span class="card-pill" id="evo-pill">—</span></div>
+            <div class="card-title" id="evo-range"></div>
+          </div>
+          <div id="evo-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">📊 Progreso por área</div>
+          </div>
+          <div id="area-bars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <span class="flbl">Estado</span>
+      <button class="chip on" data-st="all">Todos</button>
+      <button class="chip cwip" data-st="wip">🔄 En progreso</button>
+      <button class="chip ctodo" data-st="todo">⏳ Por hacer</button>
+      <button class="chip ctbd" data-st="tbd">🔍 A definir</button>
+      <span class="flbl" style="margin-left:.6rem">Prioridad</span>
+      <button class="chip on" data-pr="all">Todas</button>
+      <button class="chip" data-pr="Alta">Alta</button>
+      <button class="chip" data-pr="Media">Media</button>
+      <div class="sw">
+        <span class="si">🔍</span>
+        <input type="text" id="search" placeholder="Buscar...">
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      <div class="empty-state" id="emptyMsg" style="display:none">
+        <p style="font-size:2rem;margin-bottom:.5rem">🔍</p>
+        <p>Sin resultados</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA DETAIL VIEW -->
+  <div id="area-detail" style="display:none">
+    <div class="detail-hdr">
+      <div class="detail-hdr-l">
+        <button id="detail-back" class="detail-back">← Volver al tablero</button>
+        <h2 id="detail-title" class="detail-title"></h2>
+        <div id="detail-meta" class="detail-meta"></div>
+        <div id="detail-obj" class="detail-obj"></div>
+        <div class="detail-actions">
+          <button id="btn-export-area" class="btn btn-o" style="background:var(--p);color:#fff;border:none">📤 Exportar README</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="detail-section">
+      <div class="detail-section-hd">
+        <div class="detail-section-title">📋 Ítems <span class="detail-section-count" id="items-count">0</span></div>
+        <span id="detail-items-progress" style="font-size:.75rem;color:var(--muted)"></span>
+      </div>
+      <table class="itbl">
+        <thead><tr><th>Nombre</th><th>Estado</th><th>Prioridad</th><th>Fecha</th><th>Descripción</th><th>Jira</th><th></th></tr></thead>
+        <tbody id="items-tbody"></tbody>
+      </table>
+      <div class="inline-form" style="margin-top:.5rem">
+        <input id="new-item-name" placeholder="Nombre del ítem" style="flex:1;min-width:120px">
+        <select id="new-item-stat"><option value="todo">Por hacer</option><option value="wip">En progreso</option><option value="done">Completado</option></select>
+        <select id="new-item-prio"><option value="Media">Media</option><option value="Alta">Alta</option><option value="Baja">Baja</option></select>
+        <input id="new-item-jira" placeholder="PROJ-123" style="width:100px">
+        <button id="btn-add-item" class="btn btn-p btn-sm">+ Agregar</button>
+      </div>
+    </div>
+
+    <!-- Decisions -->
+    <div class="detail-section">
+      <div class="detail-section-hd">
+        <div class="detail-section-title">❓ Decisiones pendientes <span class="detail-section-count" id="decisions-count">0</span></div>
+      </div>
+      <div id="decisions-list" class="dec-list"></div>
+      <div class="inline-form" style="margin-top:.5rem">
+        <input id="new-dec-text" placeholder="Nueva decisión pendiente..." style="flex:1">
+        <button id="btn-add-dec" class="btn btn-p btn-sm">+ Agregar</button>
+      </div>
+    </div>
+
+    <!-- Dependencies -->
+    <div class="detail-section">
+      <div class="detail-section-hd">
+        <div class="detail-section-title">🔗 Dependencias externas</div>
+      </div>
+      <div id="detail-deps"></div>
+    </div>
+
+    <!-- History -->
+    <div class="detail-section" style="margin-bottom:3rem">
+      <div class="detail-section-hd">
+        <div class="detail-section-title">📜 Historial de cambios</div>
+      </div>
+      <div id="history-list" class="hist-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-h"><h3 id="modal-title"></h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-b" id="modal-body"></div>
+    <div class="modal-f" id="modal-footer"></div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

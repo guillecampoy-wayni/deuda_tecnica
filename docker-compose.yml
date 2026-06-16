@@ -1,0 +1,34 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - deuda-data:/app/backend/data
+      - ./public:/app/public
+      - ./README.md:/app/README.md
+      - ./01-estandares-reporting-metricas:/app/01-estandares-reporting-metricas
+      - ./02-plan-transicion-tincho:/app/02-plan-transicion-tincho
+      - ./03-migracion-core-conexa:/app/03-migracion-core-conexa
+      - ./04-nueva-estructura-squads:/app/04-nueva-estructura-squads
+      - ./05-estabilizacion-soporte:/app/05-estabilizacion-soporte
+      - ./06-migracion-monolito:/app/06-migracion-monolito
+      - ./07-contenido-dinamico-cms:/app/07-contenido-dinamico-cms
+      - ./08-monitoreo-logging:/app/08-monitoreo-logging
+      - ./09-control-calidad-qa:/app/09-control-calidad-qa
+      - ./10-mejora-procesos-desarrollo:/app/10-mejora-procesos-desarrollo
+      - ./11-devops-infraestructura:/app/11-devops-infraestructura
+      - ./12-devops-cicd:/app/12-devops-cicd
+      - ./13-seguridad:/app/13-seguridad
+      - ./14-proyectos-ai:/app/14-proyectos-ai
+      - ./15-pci:/app/15-pci
+      - ./16-data-analytics:/app/16-data-analytics
+      - ./17-Otro:/app/17-Otro
+    environment:
+      - PORT=3000
+      - DB_PATH=/app/backend/data/deuda.db
+
+volumes:
+  deuda-data:

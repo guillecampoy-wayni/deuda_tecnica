@@ -1,21 +1,28 @@
 # Deuda Técnica — Wayni
 
-Repositorio de seguimiento de deuda técnica de la compañía. Centraliza iniciativas pendientes, en curso y completadas en documentos Markdown versionables, con una interfaz web local para presentaciones y seguimiento de evolución temporal.
+Repositorio de seguimiento de deuda técnica de la compañía. Centraliza iniciativas pendientes, en curso y completadas, con una API REST y UI web para gestión en tiempo real.
 
 ## Estructura del proyecto
 
 ```
 deuda-tecnica/
-├── index.html          ← UI web (abrir directo en browser, sin servidor)
-├── build.js            ← Regenera index.html a partir de los README de cada área
-├── new-area.js         ← Crea una nueva área interactivamente
-├── migrate-dates.js    ← Migración one-time: agrega columna Fecha a tablas existentes
-├── README.md           ← Este archivo — índice y documentación del proyecto
+├── backend/
+│   ├── src/              ← API REST (Express + TypeScript + SQLite)
+│   ├── data/             ← Base de datos SQLite (local, en .gitignore)
+│   ├── package.json
+│   └── Dockerfile
+├── public/               ← UI web (HTML/CSS/JS vanilla)
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── docker-compose.yml    ← Orquestación Docker
+├── build.js              ← [Legacy] Regenera index.html estático
+├── new-area.js           ← [Legacy] Crea área interactivamente
+├── README.md             ← Este archivo
+├── AGENTS.md             ← Instrucciones para asistentes AI
 └── NN-nombre-area/
-    └── README.md       ← Documento de cada área (fuente de verdad)
+    └── README.md         ← Exportación desde la base (no editar a mano)
 ```
-
-Los archivos Markdown son la **fuente de verdad**. El `index.html` es un artefacto generado — no se edita a mano.
 
 ---
 
@@ -23,92 +30,87 @@ Los archivos Markdown son la **fuente de verdad**. El `index.html` es un artefac
 
 | Requisito | Versión mínima |
 |-----------|----------------|
-| Node.js   | 14 o superior  |
+| Node.js   | 18 o superior  |
 | Navegador | Chrome, Firefox, Safari, Edge — cualquier versión moderna |
-| Git       | cualquier versión |
-
-No requiere servidor web ni dependencias npm (`package.json`). El HTML se abre como archivo local (`file://`).
+| Docker    | 24+ (opcional) |
 
 ---
 
-## Cómo usar
+## Cómo usar (modo desarrollo)
 
-### Ver el reporte
-
-Abrir `index.html` directamente en el browser (doble clic o arrastrar al browser).
-
-### Actualizar un ítem existente
-
-1. Editar el `README.md` del área correspondiente (`NN-nombre-area/README.md`).
-2. Cambiar el `Estado` y, si el ítem pasa a `✅ Completado`, agregar la fecha en la columna `Fecha` (`YYYY-MM-DD`).
-3. Desde la raíz del proyecto, regenerar la UI:
+### Iniciar el servidor
 
 ```bash
-node build.js
+cd backend
+npm install
+npm run seed          # importa datos desde READMEs existentes
+npm run dev           # http://localhost:3000
 ```
 
-4. Refrescar el browser.
-
-### Agregar una nueva área
-
-Usar el script interactivo:
+### Con Docker
 
 ```bash
-node new-area.js
+docker compose up --build
+# http://localhost:3000
 ```
 
-El script solicita número, slug, título y objetivo, crea el directorio `NN-nombre/` con un `README.md` prearmado, y al terminar ofrece correr `build.js` automáticamente.
+### Workflow habitual
 
-Alternativamente, copiar la plantilla de la sección [Template de área](#template-de-área) más abajo.
-
-### Agregar un ítem a un área existente
-
-Editar la tabla `## Ítems` del README del área. Cada fila nueva:
-
-```
-| N | Nombre del ítem | ⏳ To do | Alta | — | Descripción breve | Dependencias o — |
-```
-
-Columnas: `# | Ítem | Estado | Prioridad | Fecha | Descripción | Dependencias`
-
-**Estados válidos:**
-
-| Valor en tabla | Significado |
-|----------------|-------------|
-| `⏳ To do` | Pendiente |
-| `🔄 En progreso` | En curso |
-| `✅ Completado` | Terminado — completar columna Fecha |
-| `🔴 Bloqueado` | Bloqueado por dependencia externa |
-
-**Prioridades válidas:** `Alta`, `Media`, `Baja`
-
-**Formato de fecha:** `YYYY-MM-DD` (ej: `2026-06-15`). Se agrupa por mes para el gráfico de evolución.
-
----
-
-## Flujo de trabajo con Git
+1. Iniciar el servidor: `cd backend && npm run dev`
+2. Abrir `http://localhost:3000`
+3. Gestionar áreas, ítems y decisiones desde la UI
+4. Exportar a README con el botón **Exportar READMEs**
+5. Commitear los cambios:
 
 ```bash
-# Clonar (primera vez)
-git clone <repo-url>
-cd deuda-tecnica
-
-# Workflow habitual
-git pull                             # traer últimos cambios del equipo
-# ... editar README de un área ...
-node build.js                        # regenerar index.html
 git add -A
-git commit -m "área 05: marcar ítem X como completado [2026-06-08]"
+git commit -m "área NN: marcar ítem X como completado"
 git push
 ```
 
 > **Convención de commits:**
 > - `área NN: <descripción>` — cambios en un área específica
 > - `nueva área: NN-slug` — nueva área agregada
-> - `build: regenerar index.html` — solo rebuild sin cambios de contenido
-> - `docs: <descripción>` — cambios en README raíz u otros docs generales
+> - `seed: importar datos iniciales` — primera importación
+> - `docs: <descripción>` — cambios en docs
 
-El `index.html` **se versiona** — permite que cualquier persona con acceso al repo lo abra sin instalar Node.
+### Exportar READMEs
+
+La UI tiene botón **Exportar READMEs** en el header. También desde CLI:
+
+```bash
+cd backend && npx tsx src/routes/export.ts
+```
+
+---
+
+## API REST
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/areas` | Lista todas las áreas |
+| GET | `/api/areas/:id` | Área con ítems, decisiones e historial |
+| POST | `/api/areas` | Crea área |
+| PUT | `/api/areas/:id` | Actualiza área |
+| DELETE | `/api/areas/:id` | Elimina área |
+| GET | `/api/items/area/:areaId` | Ítems de un área |
+| POST | `/api/items/area/:areaId` | Crea ítem |
+| PUT | `/api/items/:id` | Actualiza ítem |
+| DELETE | `/api/items/:id` | Elimina ítem |
+| POST | `/api/decisions/area/:areaId` | Crea decisión |
+| PUT | `/api/decisions/:id` | Actualiza decisión |
+| DELETE | `/api/decisions/:id` | Elimina decisión |
+| POST | `/api/export/area/:areaId` | Exporta un área a README |
+| POST | `/api/export/all` | Exporta todas las áreas |
+| GET | `/api/stats` | Estadísticas globales |
+
+Los READMEs Markdown se mantienen como **formato de exportación** (no fuente de verdad). La base de datos SQLite es la fuente de verdad actual.
+
+---
+
+## Legacy (scripts originales)
+
+Los scripts `build.js`, `new-area.js` y `migrate-dates.js` se mantienen por compatibilidad. No se usan en el flujo nuevo. Ver `AGENTS.md` para más detalles.
 
 ---
 
